@@ -1,0 +1,41 @@
+@model SampleMvc.Models.Order
+
+<section class="wrap page">
+  @if (Model == null)
+  {
+    <h1 class="section-title">No recent order</h1>
+    <a class="btn" href="/#menu">Order a pizza</a>
+  }
+  else
+  {
+    <div class="confirm">
+      <div class="tick">&#10003;</div>
+      <h1>Thanks, @Model.CustomerName! Your order is in the oven.</h1>
+      <p>Order <strong>@Model.OrderNumber</strong> &middot; placed @Model.PlacedAt.ToString("g")</p>
+      <p>Estimated delivery: <strong>@Model.PlacedAt.AddMinutes(30).ToString("t")</strong> to @Model.DeliveryAddress</p>
+
+      <div class="tracker">
+        <span class="done">Order placed</span><span class="active">Preparing</span><span>Baking</span><span>Out for delivery</span>
+      </div>
+
+      <table class="cart-table">
+        <thead><tr><th>Pizza</th><th>Size</th><th>Qty</th><th>Total</th></tr></thead>
+        <tbody>
+          @foreach (var l in Model.Lines)
+          {
+            <tr><td>@l.Name</td><td>@l.Size</td><td>@l.Quantity</td><td>@l.Total.ToString("C")</td></tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3">Subtotal</td><td>@Model.Subtotal.ToString("C")</td></tr>
+          <tr><td colspan="3">Delivery</td><td>@Model.DeliveryFee.ToString("C")</td></tr>
+          <tr><td colspan="3">Tax</td><td>@Model.Tax.ToString("C")</td></tr>
+          <tr class="total"><td colspan="3">Paid</td><td>@Model.Total.ToString("C")</td></tr>
+        </tfoot>
+      </table>
+
+      <p class="hint">Paid with card ending @Model.CardLast4 &middot; Transaction @Model.TransactionId (test payment)</p>
+      <a class="btn" href="/">Order again</a>
+    </div>
+  }
+</section>

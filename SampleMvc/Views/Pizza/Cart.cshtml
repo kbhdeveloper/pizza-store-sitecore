@@ -1,0 +1,58 @@
+@model SampleMvc.Models.Cart
+
+<section class="wrap page">
+  <h1 class="section-title">Your Cart</h1>
+
+  @if (!string.IsNullOrEmpty((string)ViewBag.Flash))
+  {
+    <div class="alert success">@ViewBag.Flash</div>
+  }
+
+  @if (!Model.Lines.Any())
+  {
+    <div class="empty">
+      <p>Your cart is empty.</p>
+      <a class="btn" href="/#menu">Browse the menu</a>
+    </div>
+  }
+  else
+  {
+    <div class="two-col">
+      <table class="cart-table">
+        <thead><tr><th>Pizza</th><th>Size</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+          @foreach (var l in Model.Lines)
+          {
+            <tr>
+              <td><strong>@l.Name</strong></td>
+              <td>@l.Size</td>
+              <td>@l.UnitPrice.ToString("C")</td>
+              <td>
+                <form method="post" action="/pizza-api/UpdateCart" class="inline">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="key" value="@l.Key" />
+                  <input type="number" name="quantity" value="@l.Quantity" min="0" max="20" class="qty" />
+                  <button type="submit" class="btn btn-small btn-outline">Update</button>
+                </form>
+              </td>
+              <td>@l.Total.ToString("C")</td>
+              <td>
+                <form method="post" action="/pizza-api/RemoveFromCart" class="inline">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="key" value="@l.Key" />
+                  <button type="submit" class="link-btn" title="Remove">&#10005;</button>
+                </form>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @Html.Partial("~/Views/Pizza/_Summary.cshtml", Model)
+    </div>
+    <div class="actions">
+      <a class="btn btn-outline" href="/#menu">&larr; Add more pizza</a>
+      <a class="btn" href="/checkout">Checkout &rarr;</a>
+    </div>
+  }
+</section>

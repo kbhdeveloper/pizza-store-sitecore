@@ -1,0 +1,76 @@
+@model SampleMvc.Models.CheckoutViewModel
+
+<section class="wrap page">
+  <h1 class="section-title">Checkout</h1>
+
+  @if (!Model.Cart.Lines.Any())
+  {
+    <div class="empty">
+      <p>Your cart is empty.</p>
+      <a class="btn" href="/#menu">Browse the menu</a>
+    </div>
+  }
+  else
+  {
+    if (Model.Form.Errors.Any())
+    {
+      <div class="alert error">
+        <ul>
+          @foreach (var e in Model.Form.Errors)
+          {
+            <li>@e</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="two-col">
+      <form method="post" action="/pizza-api/PlaceOrder" class="checkout-form">
+        @Html.AntiForgeryToken()
+
+        <fieldset>
+          <legend>1. Delivery details</legend>
+          <label>Full name <input name="Name" value="@Model.Form.Name" required /></label>
+          <div class="row">
+            <label>Phone <input name="Phone" value="@Model.Form.Phone" required /></label>
+            <label>Email <input type="email" name="Email" value="@Model.Form.Email" /></label>
+          </div>
+          <label>Street address <input name="Address" value="@Model.Form.Address" required /></label>
+          <div class="row">
+            <label>City <input name="City" value="@Model.Form.City" required /></label>
+            <label>Postal code <input name="PostalCode" value="@Model.Form.PostalCode" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Payment <span class="tag">TEST MODE</span></legend>
+          <p class="hint">
+            This is a dummy payment. No card is charged.<br />
+            Approved: <code>4242 4242 4242 4242</code> &middot; Declined: <code>4000 0000 0000 0002</code> &middot; any future expiry (MM/YY) &middot; any 3-digit CVV.
+          </p>
+          <label>Name on card <input name="CardName" value="@Model.Form.CardName" required /></label>
+          <label>Card number <input name="CardNumber" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" required /></label>
+          <div class="row">
+            <label>Expiry (MM/YY) <input name="Expiry" value="@Model.Form.Expiry" placeholder="12/29" required /></label>
+            <label>CVV <input name="Cvv" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="123" required /></label>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="btn btn-block">Pay @Model.Cart.Total.ToString("C") &amp; place order</button>
+      </form>
+
+      <div>
+        <aside class="summary">
+          <h3>Your items</h3>
+          <ul class="mini">
+            @foreach (var l in Model.Cart.Lines)
+            {
+              <li><span>@l.Quantity &times; @l.Name (@l.Size)</span><span>@l.Total.ToString("C")</span></li>
+            }
+          </ul>
+        </aside>
+        @Html.Partial("~/Views/Pizza/_Summary.cshtml", Model.Cart)
+      </div>
+    </div>
+  }
+</section>

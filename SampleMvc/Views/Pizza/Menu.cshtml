@@ -1,0 +1,73 @@
+@model List<SampleMvc.Models.Pizza>
+@using SampleMvc.Models
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Hot, fresh pizza<br />delivered in 30 minutes</h1>
+    <p>Hand-tossed dough, real mozzarella and our signature tomato sauce.</p>
+    <a class="btn btn-light" href="#menu">Order now</a>
+  </div>
+</section>
+
+<section id="deals" class="deals wrap">
+  <div class="deal"><strong>2 for Tuesday</strong><span>Two medium pizzas, one great price</span></div>
+  <div class="deal"><strong>Free delivery</strong><span>On every order over $30</span></div>
+  <div class="deal"><strong>Large = +30%</strong><span>Feeds the whole crew</span></div>
+</section>
+
+<section id="menu" class="wrap">
+  @if (!string.IsNullOrEmpty((string)ViewBag.Flash))
+  {
+    <div class="alert success">@ViewBag.Flash <a href="/cart">View cart &rarr;</a></div>
+  }
+
+  <h2 class="section-title">Our Pizzas</h2>
+
+  @if (!Model.Any())
+  {
+    <p>No pizzas found under <code>/sitecore/content/Pizza Data</code>.</p>
+  }
+
+  <div class="grid">
+    @foreach (var p in Model)
+    {
+      <article class="card">
+        <div class="card-img">
+          @if (!string.IsNullOrEmpty(p.ImageUrl))
+          {
+            <img src="@p.ImageUrl" alt="@p.Title" />
+          }
+          else
+          {
+            <span class="emoji">&#127829;</span>
+          }
+          @if (!string.IsNullOrEmpty(p.Badge))
+          {
+            <span class="ribbon">@p.Badge</span>
+          }
+        </div>
+        <div class="card-body">
+          <h3>@p.Title</h3>
+          <p class="desc">@p.Description</p>
+          <form method="post" action="/pizza-api/AddToCart" class="add-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="pizzaId" value="@p.Id" />
+            <div class="sizes">
+              @foreach (var s in PizzaSizes.All)
+              {
+                <label>
+                  <input type="radio" name="size" value="@s" @(s == "Medium" ? "checked" : "") />
+                  <span>@s<br /><small>@p.PriceFor(s).ToString("C")</small></span>
+                </label>
+              }
+            </div>
+            <div class="add-row">
+              <input type="number" name="quantity" value="1" min="1" max="20" class="qty" />
+              <button type="submit" class="btn">Add to cart</button>
+            </div>
+          </form>
+        </div>
+      </article>
+    }
+  </div>
+</section>

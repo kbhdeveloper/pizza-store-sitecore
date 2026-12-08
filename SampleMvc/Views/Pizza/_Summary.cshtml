@@ -1,0 +1,11 @@
+@model SampleMvc.Models.Cart
+
+<aside class="summary">
+  <h3>Order summary</h3>
+  <dl>
+    <dt>Subtotal</dt><dd>@Model.Subtotal.ToString("C")</dd>
+    <dt>Delivery</dt><dd>@Model.DeliveryFee.ToString("C")</dd>
+    <dt>Tax (13%)</dt><dd>@Model.Tax.ToString("C")</dd>
+    <dt class="total">Total</dt><dd class="total">@Model.Total.ToString("C")</dd>
+  </dl>
+</aside>

@@ -1,0 +1,35 @@
+@using Sitecore.Mvc
+@using SampleMvc.Services
+@{
+  var cartCount = CartService.Current.Count;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@(Sitecore.Context.Item["Title"] != "" ? Sitecore.Context.Item["Title"] : "Slice House") | Slice House Pizza</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link href="/assets/pizza/pizza.css" rel="stylesheet" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">&#127829; Slice House</a>
+      <nav>
+        <a href="/#menu">Menu</a>
+        <a href="/#deals">Deals</a>
+        <a class="cart-link" href="/cart">&#128722; Cart <span class="badge">@cartCount</span></a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    @Html.Sitecore().Placeholder("main")
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; @DateTime.Now.Year Slice House Pizza &middot; Demo store built on Sitecore MVC &middot; No real payments are taken.</p>
+    </div>
+  </footer>
+</body>
+</html>
